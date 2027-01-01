@@ -6,6 +6,7 @@ import 'package:bs_road/core/catalog/place.dart';
 import 'package:bs_road/core/geo/geo.dart';
 import 'package:bs_road/core/location/origin.dart';
 import 'package:bs_road/data/db/app_database.dart';
+import 'package:bs_road/data/maps/map_loader_io.dart';
 import 'package:bs_road/data/maps/map_providers.dart';
 import 'package:bs_road/data/settings/origin_providers.dart';
 import 'package:bs_road/data/settings/settings_repository.dart';

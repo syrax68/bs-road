@@ -1,3 +1,4 @@
+import 'package:bs_road/core/ui/web_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Direction « carnet de route » : papier chaud, encre presque noire,
@@ -193,7 +194,12 @@ ThemeData buildTheme(Brightness brightness) {
     surfaceTint: Colors.transparent,
   );
 
-  final base = ThemeData(colorScheme: scheme, brightness: brightness);
+  final base = ThemeData(
+    colorScheme: scheme,
+    brightness: brightness,
+    fontFamily: webFontFamily,
+    fontFamilyFallback: webFontFallback,
+  );
   final text = base.textTheme
       .apply(bodyColor: ink, displayColor: ink)
       .copyWith(
@@ -260,6 +266,8 @@ ThemeData buildTheme(Brightness brightness) {
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
+          fontFamily: webFontFamily,
+          fontFamilyFallback: webFontFallback,
           fontSize: 12,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
           color: s.contains(WidgetState.selected) ? ink : muted,
@@ -269,7 +277,7 @@ ThemeData buildTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: bs.card,
-      hintStyle: TextStyle(color: muted),
+      hintStyle: TextStyle(fontFamily: webFontFamily, fontFamilyFallback: webFontFallback, color: muted),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: hairlineBorder,
       enabledBorder: hairlineBorder,
@@ -283,7 +291,12 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: onAccent,
         minimumSize: const Size(0, 52),
         shape: controlShape,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: webFontFamily,
+          fontFamilyFallback: webFontFallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -293,13 +306,22 @@ ThemeData buildTheme(Brightness brightness) {
         minimumSize: const Size(0, 52),
         side: BorderSide(color: bs.hairline, width: 1.5),
         shape: controlShape,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: webFontFamily,
+          fontFamilyFallback: webFontFallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: accent,
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: webFontFamily,
+          fontFamilyFallback: webFontFallback,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -318,7 +340,12 @@ ThemeData buildTheme(Brightness brightness) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: ink,
-      contentTextStyle: TextStyle(color: paper, fontWeight: FontWeight.w500),
+      contentTextStyle: TextStyle(
+        fontFamily: webFontFamily,
+        fontFamilyFallback: webFontFallback,
+        color: paper,
+        fontWeight: FontWeight.w500,
+      ),
       actionTextColor: dark ? BsColors.accent : BsColors.accentDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(BsRadius.control)),
     ),

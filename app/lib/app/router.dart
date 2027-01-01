@@ -1,5 +1,6 @@
 import 'package:bs_road/app/shell.dart';
-import 'package:bs_road/features/map/presentation/map_spike_screen.dart';
+import 'package:bs_road/features/map/presentation/map_spike_unavailable.dart'
+    if (dart.library.io) 'package:bs_road/features/map/presentation/map_spike_screen.dart';
 import 'package:bs_road/features/places/presentation/driver_card_screen.dart';
 import 'package:bs_road/features/places/presentation/place_detail_screen.dart';
 import 'package:bs_road/features/places/presentation/places_list_screen.dart';

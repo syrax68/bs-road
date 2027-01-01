@@ -12,6 +12,7 @@ import 'package:bs_road/features/places/presentation/places_providers.dart';
 import 'package:bs_road/features/places/presentation/widgets/origin_sheet.dart';
 import 'package:bs_road/features/places/presentation/widgets/place_widgets.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as fvt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -523,9 +524,9 @@ class _TopBar extends StatelessWidget {
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: onMenu,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'depart', child: Text('Point de départ…')),
-              PopupMenuItem(value: 'essai', child: Text('Essai des lecteurs de carte')),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'depart', child: Text('Point de départ…')),
+              if (!kIsWeb) const PopupMenuItem(value: 'essai', child: Text('Essai des lecteurs de carte')),
             ],
           ),
         ],

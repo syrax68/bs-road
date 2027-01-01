@@ -2,7 +2,7 @@
 
 Carnet de sourcing pour un voyage d'achat en Chine : les marchés de gros et les boutiques à visiter, le nom chinois à montrer au chauffeur, le métro et le bus le plus proche, l'itinéraire dans Amap, et ses propres notes de boutiques. L'app est faite pour marcher **sans réseau** : en Chine, la plupart des services occidentaux sont bloqués.
 
-Application Flutter (Android et iPhone). Elle succède au prototype web « Carnet Chine ».
+Application Flutter (site web installable, Android et iPhone). Elle succède au prototype web « Carnet Chine ».
 
 Plan et architecture : [document de conception](https://claude.ai/artifact/YJjqSB4EGkyKtViogE4k5G) et [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -54,6 +54,23 @@ Sans l'étape des cartes, l'app fonctionne ; seul l'écran « Essai carte » sig
 | Contrôler le catalogue | `python3 tools/validate.py` (depuis la racine) |
 | Reconstruire le catalogue embarqué | `python3 tools/build_bundle.py --app-asset` (depuis la racine) |
 | Tests des outils | `python3 -m unittest discover -s tools` (depuis la racine) |
+
+## Version web installable
+
+Le même code donne un site que l'on ajoute à l'écran d'accueil du téléphone : pas de compte développeur Apple, pas d'expiration, et il marche sans réseau une fois ouvert.
+
+```sh
+python3 tools/build_web.py                        # site à la racine d'un domaine
+python3 tools/build_web.py --base-href /bs-road/  # site dans un sous-dossier
+```
+
+Le résultat est dans `app/build/web`, à servir en HTTPS (obligatoire pour le mode hors ligne et la position).
+
+- **Hors ligne** : `app/web/sw.js` copie tout le site (35 Mo) à la première ouverture et vérifie chaque fichier par son empreinte. Une mise à jour ne télécharge que les fichiers modifiés et s'applique à l'ouverture suivante.
+- **Cartes** : PMTiles en mémoire, au lieu de MBTiles sur téléphone.
+- **Base** : SQLite dans le navigateur. `app/web/sqlite3.wasm` et `drift_worker.js` viennent du paquet `drift` : les recopier quand sa version change.
+- **Polices** : embarquées, car Google est bloqué en Chine. Relancer `tools/subset_fonts.py` si le catalogue gagne des caractères absents.
+- Les notes restent dans le navigateur du téléphone : supprimer l'app de l'écran d'accueil les efface.
 
 ## Ajouter ou corriger un lieu
 

@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as fvt;
-import 'package:flutter_map_vector_tiles_mbtiles/flutter_map_vector_tiles_mbtiles.dart' as fvtm;
 import 'package:meta/meta.dart';
 
 /// Emprise d'un paquet de carte, en degrés WGS-84.
@@ -32,7 +30,7 @@ class PackBounds {
   static double _sinh(double v) => (math.exp(v) - math.exp(-v)) / 2;
 }
 
-/// Un paquet de carte prêt à lire : un fichier MBTiles et ce qu'il couvre.
+/// Un paquet de carte prêt à lire : ses tuiles et ce qu'il couvre.
 class MapPackSource {
   MapPackSource({
     required this.id,
@@ -105,40 +103,6 @@ class PackTileProvider extends fvt.VectorTileProvider {
 /// Paquets embarqués dans l'app (tools/extract_maps.py --app-assets).
 const embeddedPacks = ['chine', 'guangzhou'];
 
-/// Copie un fichier embarqué vers [dir] : le lecteur MBTiles ouvre un vrai
-/// fichier, pas un asset. Renvoie null si le fichier n'a pas été généré.
-Future<File?> copyAssetToFile(AssetBundle bundle, String asset, Directory dir) async {
-  final ByteData data;
-  try {
-    data = await bundle.load(asset);
-  } on Object {
-    return null;
-  }
-  await dir.create(recursive: true);
-  final file = File('${dir.path}/${asset.split('/').last}');
-  if (!file.existsSync() || file.lengthSync() != data.lengthInBytes) {
-    await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
-  }
-  return file;
-}
-
-/// Ouvre un paquet MBTiles. L'emprise et les zooms viennent de ses métadonnées.
-Future<MapPackSource?> openPack(String id, File file) async {
-  try {
-    final provider = await fvtm.MbTilesVectorTileProvider.open(file.path);
-    final b = provider.metadata.bounds;
-    return MapPackSource(
-      id: id,
-      provider: provider,
-      bounds: b == null ? PackBounds.world : PackBounds(west: b.west, south: b.south, east: b.east, north: b.north),
-      minZoom: provider.minimumZoom,
-      maxZoom: provider.maximumZoom,
-    );
-  } on Object {
-    return null;
-  }
-}
-
 /// La carte hors ligne : les tuiles de tous les paquets présents et le style.
 class OfflineMap {
   OfflineMap({required this.tiles, required this.lightTheme, required this.darkTheme});
@@ -153,27 +117,11 @@ class OfflineMap {
   void dispose() => tiles.dispose();
 }
 
-/// Prépare la carte : copie les paquets embarqués, ajoute ceux téléchargés
-/// dans [downloadedDir], et lit les deux styles. Null s'il n'y a aucun paquet.
-Future<OfflineMap?> openOfflineMap({
-  required AssetBundle bundle,
-  required Directory workDir,
-  Directory? downloadedDir,
-}) async {
-  final packs = <MapPackSource>[];
-  for (final id in embeddedPacks) {
-    final file = await copyAssetToFile(bundle, 'assets/maps/$id.mbtiles', workDir);
-    final pack = file == null ? null : await openPack(id, file);
-    if (pack != null) packs.add(pack);
-  }
-  if (downloadedDir != null && downloadedDir.existsSync()) {
-    for (final f in downloadedDir.listSync().whereType<File>().where((f) => f.path.endsWith('.mbtiles'))) {
-      final id = f.uri.pathSegments.last.replaceAll('.mbtiles', '');
-      if (packs.any((p) => p.id == id)) continue;
-      final pack = await openPack(id, f);
-      if (pack != null) packs.add(pack);
-    }
-  }
+/// Assemble les paquets ouverts et lit les deux styles. Null s'il n'y a aucun
+/// paquet. L'ouverture des paquets dépend de la plateforme : fichiers MBTiles
+/// sur téléphone (offline_map_io.dart), PMTiles en mémoire dans le navigateur
+/// (offline_map_web.dart).
+Future<OfflineMap?> assembleOfflineMap(AssetBundle bundle, List<MapPackSource> packs) async {
   if (packs.isEmpty) return null;
   Future<fvt.Theme> theme(String name) async {
     final style = jsonDecode(await bundle.loadString('assets/map_styles/protomaps-$name.json')) as Map<String, Object?>;
