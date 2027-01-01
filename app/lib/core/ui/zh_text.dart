@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 /// Langue des noms d'enseignes et des adresses.
 const zhLocale = Locale('zh', 'CN');
 
-const zhFontFallback = ['Noto Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'serif'];
+/// Familles embarquées pour la version web (voir web_fonts.dart).
+const zhSansFamily = 'Noto Sans SC';
+const zhSerifFamily = 'Noto Serif SC';
+
+const List<String> zhFontFallback = [zhSerifFamily, 'Noto Serif CJK SC', 'Songti SC', 'serif', zhSansFamily];
 
 TextStyle zhStyle(double size, {Color? color, FontWeight weight = FontWeight.w900}) => TextStyle(
   fontSize: size,

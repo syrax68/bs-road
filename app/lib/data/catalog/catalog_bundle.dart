@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:io' show gzip;
 
+import 'package:archive/archive.dart' show GZipDecoder;
 import 'package:bs_road/core/catalog/place.dart';
 import 'package:bs_road/core/geo/geo.dart';
 
@@ -46,7 +46,7 @@ class CatalogBundle {
   factory CatalogBundle.fromGzip(List<int> bytes) {
     final Object? json;
     try {
-      json = jsonDecode(utf8.decode(gzip.decode(bytes)));
+      json = jsonDecode(utf8.decode(_gunzip(bytes)));
     } on FormatException catch (e) {
       throw CatalogFormatException('compression ou JSON invalide (${e.message})');
     }
@@ -86,6 +86,14 @@ class CatalogBundle {
       ],
       places: places,
     );
+  }
+
+  /// Décompression en Dart pur, la même sur téléphone et dans le navigateur.
+  /// Certains serveurs web décompressent déjà les `.gz` : on accepte alors le
+  /// contenu tel quel.
+  static List<int> _gunzip(List<int> bytes) {
+    final compressed = bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
+    return compressed ? GZipDecoder().decodeBytes(bytes, verify: true) : bytes;
   }
 
   final int schemaVersion;

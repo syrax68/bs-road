@@ -29,8 +29,15 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Base de l'app, dans son dossier de documents.
-  AppDatabase.open() : super(driftDatabase(name: 'bs_road'));
+  /// Base de l'app : dans son dossier de documents sur téléphone, dans le
+  /// stockage du navigateur sur le web (fichiers fournis dans `web/`).
+  AppDatabase.open()
+    : super(
+        driftDatabase(
+          name: 'bs_road',
+          web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
+        ),
+      );
 
   @override
   int get schemaVersion => 2;
